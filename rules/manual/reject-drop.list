@@ -10,3 +10,6 @@
 
 # 百度统计：抖音内嵌 SDK，实测 ~10 次/秒（2026-08-12）
 DOMAIN-SUFFIX,bdurl.net
+
+# 豆包输入法日志上报：被 AdBlock 拒绝后每分钟固定重试（2026-11-27）
+DOMAIN,log.zijieapi.com

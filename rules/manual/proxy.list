@@ -12,5 +12,5 @@ DOMAIN-SUFFIX,tailscale.com
 DOMAIN,sub.store
 DOMAIN-SUFFIX,136135.xyz
 DOMAIN,sub-store.vercel.app
-DOMAIN-SUFFIX,s1.trojanflare.one
+DOMAIN-SUFFIX,trojanflare.one
 DOMAIN-SUFFIX,hermchats.com

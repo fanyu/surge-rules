@@ -34,6 +34,7 @@ DOMAIN-SUFFIX,claude.app
 DOMAIN-SUFFIX,clau.de
 DOMAIN-SUFFIX,claudeusercontent.com
 DOMAIN-SUFFIX,claudemcpcontent.com
+DOMAIN,http-intake.logs.us5.datadoghq.com
 
 # Google AI / Gemini / Antigravity
 DOMAIN-SUFFIX,generativeai.google
