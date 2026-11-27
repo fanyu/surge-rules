@@ -12,6 +12,13 @@
 # TOTAL: 56
 
 DOMAIN,apps.mzstatic.com
+DOMAIN-SUFFIX,apple.com
+DOMAIN-SUFFIX,icloud.com
+DOMAIN-SUFFIX,icloud-content.com
+DOMAIN-SUFFIX,apple-cloudkit.com
+DOMAIN-SUFFIX,me.com
+DOMAIN-SUFFIX,cdn-apple.com
+DOMAIN-SUFFIX,mzstatic.com
 DOMAIN-SUFFIX,gs-loc.apple.com
 DOMAIN-SUFFIX,ls.apple.com
 DOMAIN-KEYWORD,apple-support.akadns.net
