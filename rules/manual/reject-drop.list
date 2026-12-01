@@ -29,3 +29,6 @@ DOMAIN,stats.jpush.cn
 DOMAIN,stats-ipv6.jpush.cn
 DOMAIN,p4-ad.adkwai.com
 DOMAIN,p5-ad.adkwai.com
+
+# 京东 App 网络诊断探针：随机子域名无公网解析，每次触发 5s DNS 超时（2026-12-01 iOS 日志）
+DOMAIN-SUFFIX,jddebug.com
