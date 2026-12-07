@@ -2,8 +2,8 @@
  * HomeNet Surge Panel Script (iOS & macOS)
  * 极简 Apple 风格三行对齐面板：
  *   Title: HomeNet · 在家/5G/外网 · 当前主力路由
- *   Row 1: 固定出口　AI 真实出口 IP · 地区（支持固定 IP 验真）
- *   Row 2: 中转延迟　Surge 原生 /v1/policies/test 实测 RTT (ms)
+ *   Row 1: 固定出口　AI 真实出口 IP · 地区（结合 AI 策略组智能验真，手动切 GCP 不误报）
+ *   Row 2: 中转延迟　Surge 原生测速 + 缺失项兜底探测 (ms)
  *   Row 3: 机场余量　剩余流量 · 到期日
  * 点击面板刷新按钮时自动清理 DNS 缓存。
  */
@@ -53,6 +53,22 @@ function probeTrace(policy) {
   });
 }
 
+function probeDirectRTT(policy) {
+  return new Promise((resolve) => {
+    const t0 = Date.now();
+    $httpClient.get(
+      { url: "http://cp.cloudflare.com/generate_204", policy, timeout: 3 },
+      (err, resp) => {
+        if (err || !resp || resp.status >= 400) {
+          resolve(null);
+        } else {
+          resolve(Date.now() - t0);
+        }
+      }
+    );
+  });
+}
+
 function parseQuotaFromPolicyGroups(groups) {
   const ss = groups && groups.Shadowsocks;
   if (!Array.isArray(ss)) return null;
@@ -92,14 +108,14 @@ function pickRtt(testRes, policyName) {
     await httpAPI("POST", "/v1/dns/flush");
   }
 
-  // Network mode
   const wifiSsid = ($network && $network.wifi && $network.wifi.ssid) || "";
   const isHome = Boolean(wifiSsid && wifiSsid.indexOf(homeSsidKey) !== -1);
   const modeLabel = isHome ? "在家" : wifiSsid ? "外网" : "5G";
 
-  const [failoverSel, proxySel, allGroups, aiTrace, rttRes] = await Promise.all([
+  const [failoverSel, proxySel, aiSel, allGroups, aiTrace, rttRes] = await Promise.all([
     httpAPI("GET", "/v1/policy_groups/select?group_name=Failover"),
     httpAPI("GET", "/v1/policy_groups/select?group_name=Proxy"),
+    httpAPI("GET", "/v1/policy_groups/select?group_name=AI"),
     httpAPI("GET", "/v1/policy_groups"),
     probeTrace("AI"),
     httpAPI("POST", "/v1/policies/test", {
@@ -108,21 +124,34 @@ function pickRtt(testRes, policyName) {
     }),
   ]);
 
+  // Fill any cold-miss RTT via quick direct probe so panel rarely shows "--"
+  let r2 = pickRtt(rttRes, pOci2);
+  let r1 = pickRtt(rttRes, pOci1);
+  let rg = pickRtt(rttRes, pGcp);
+  const fallbacks = [];
+  if (r2 === null) fallbacks.push(probeDirectRTT(pOci2).then((v) => { r2 = v; }));
+  if (r1 === null) fallbacks.push(probeDirectRTT(pOci1).then((v) => { r1 = v; }));
+  if (rg === null) fallbacks.push(probeDirectRTT(pGcp).then((v) => { rg = v; }));
+  if (fallbacks.length) await Promise.all(fallbacks);
+
   const proxyTarget = (proxySel && proxySel.policy) || "Failover";
   const failoverTarget = (failoverSel && failoverSel.policy) || "Oracle";
+  const aiTarget = (aiSel && aiSel.policy) || "OCI2";
   const activeRoute = proxyTarget === "Failover" ? failoverTarget : proxyTarget;
 
-  // Title: ultra-clean, no noise
   const titleParts = ["HomeNet", modeLabel, activeRoute];
   if (isManual) titleParts.push("DNS已清");
   const title = titleParts.join(" · ");
 
-  // Row 1: Fixed AI exit IP (4-CJK aligned label)
+  // Row 1: Smart AI exit verification (aware of manual AI group selection)
   let row1 = "固定出口　探测超时";
   let aiStatus = "err";
   if (aiTrace.ok && aiTrace.ip) {
     const loc = aiTrace.loc ? ` · ${aiTrace.loc}` : "";
-    if (expectedAiIp && aiTrace.ip !== expectedAiIp) {
+    if (aiTarget !== "OCI2") {
+      row1 = `手动出口　${aiTrace.ip}${loc}`;
+      aiStatus = "ok";
+    } else if (expectedAiIp && aiTrace.ip !== expectedAiIp) {
       row1 = `出口变动　${aiTrace.ip}${loc}`;
       aiStatus = "warn";
     } else {
@@ -131,12 +160,9 @@ function pickRtt(testRes, policyName) {
     }
   }
 
-  // Row 2: Native Surge RTT in ms
-  const r2 = pickRtt(rttRes, pOci2);
-  const r1 = pickRtt(rttRes, pOci1);
-  const rg = pickRtt(rttRes, pGcp);
+  // Row 2: Relay latencies in ms
   const fmt = (v) => (v !== null ? `${v}` : "--");
-  const row2 = `中转延迟　O2 ${fmt(r2)} · O1 ${fmt(r1)} · US ${fmt(rg)}`;
+  const row2 = `中转延迟　O2 ${fmt(r2)} · O1 ${fmt(r1)} · US ${fmt(rg)} ms`;
 
   // Row 3: Airport quota
   const quota = parseQuotaFromPolicyGroups(allGroups);
@@ -151,13 +177,13 @@ function pickRtt(testRes, policyName) {
     r2 === null;
 
   let icon = "checkmark.shield.fill";
-  let iconColor = "#34C759";
+  let iconColor = "#30D158";
   if (aiStatus === "err") {
     icon = "xmark.shield.fill";
-    iconColor = "#FF3B30";
+    iconColor = "#FF453A";
   } else if (degraded) {
     icon = "exclamationmark.shield.fill";
-    iconColor = "#FF9500";
+    iconColor = "#FF9F0A";
   }
 
   $done({
