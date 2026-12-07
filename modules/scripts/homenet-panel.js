@@ -139,37 +139,37 @@ function pickRtt(testRes, policyName) {
   const aiTarget = (aiSel && aiSel.policy) || "OCI2";
   const activeRoute = proxyTarget === "Failover" ? failoverTarget : proxyTarget;
 
-  const titleParts = ["HomeNet", modeLabel, activeRoute];
-  if (isManual) titleParts.push("DNS已清");
-  const title = titleParts.join(" · ");
+  const title = isManual
+    ? `HomeNet · ${modeLabel} · 已清`
+    : `HomeNet · ${modeLabel} · ${activeRoute}`;
 
-  // Row 1: Smart AI exit verification (aware of manual AI group selection)
-  let row1 = "固定出口　探测超时";
+  // Row 1: 2-CJK aligned label (guaranteed single line on iPhone)
+  let row1 = "出口　探测超时";
   let aiStatus = "err";
   if (aiTrace.ok && aiTrace.ip) {
     const loc = aiTrace.loc ? ` · ${aiTrace.loc}` : "";
     if (aiTarget !== "OCI2") {
-      row1 = `手动出口　${aiTrace.ip}${loc}`;
+      row1 = `手动　${aiTrace.ip}${loc}`;
       aiStatus = "ok";
     } else if (expectedAiIp && aiTrace.ip !== expectedAiIp) {
-      row1 = `出口变动　${aiTrace.ip}${loc}`;
+      row1 = `变动　${aiTrace.ip}${loc}`;
       aiStatus = "warn";
     } else {
-      row1 = `固定出口　${aiTrace.ip}${loc}`;
+      row1 = `出口　${aiTrace.ip}${loc}`;
       aiStatus = "ok";
     }
   }
 
-  // Row 2: Relay latencies in ms
+  // Row 2: Native Surge RTT (ms) — compact, zero wrap
   const fmt = (v) => (v !== null ? `${v}` : "--");
-  const row2 = `中转延迟　O2 ${fmt(r2)} · O1 ${fmt(r1)} · US ${fmt(rg)} ms`;
+  const row2 = `延迟　O2 ${fmt(r2)} · O1 ${fmt(r1)} · US ${fmt(rg)}`;
 
   // Row 3: Airport quota
   const quota = parseQuotaFromPolicyGroups(allGroups);
   const now = new Date();
   const hh = String(now.getHours()).padStart(2, "0");
   const mm = String(now.getMinutes()).padStart(2, "0");
-  const row3 = quota ? `机场余量　${quota}` : `更新时间　${hh}:${mm}`;
+  const row3 = quota ? `余量　${quota}` : `更新　${hh}:${mm}`;
 
   const degraded =
     aiStatus === "warn" ||

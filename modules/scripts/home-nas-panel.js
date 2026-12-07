@@ -47,12 +47,12 @@ function fetchHomeStatus(url, policy) {
 
   const wifiSsid = ($network && $network.wifi && $network.wifi.ssid) || "";
   const isHome = Boolean(wifiSsid && wifiSsid.indexOf(homeSsidKey) !== -1);
-  const viaLabel = isHome ? "局域网直连" : "Tailnet";
+  const viaLabel = isHome ? "局域网" : "Tailnet";
 
   if (!statusUrl) {
     $done({
       title: `Home · ${viaLabel}`,
-      content: "回家通道　未配置状态地址",
+      content: "通道　未配置状态地址",
       icon: "house.fill",
       "icon-color": "#FF9F0A",
     });
@@ -65,9 +65,9 @@ function fetchHomeStatus(url, policy) {
     $done({
       title: `Home · ${viaLabel} · 离线`,
       content: [
-        `回家通道　NAS 不可达 (${res.ms} ms)`,
-        "NAS 体征　等待恢复",
-        "证书健康　--",
+        `通道　NAS 不可达 · ${res.ms}ms`,
+        "温度　等待恢复",
+        "资源　--",
       ].join("\n"),
       icon: "house.fill",
       "icon-color": "#FF453A",
@@ -91,17 +91,19 @@ function fetchHomeStatus(url, policy) {
     d.sda_temp != null && d.sdb_temp != null ? `${d.sda_temp}/${d.sdb_temp}°` : "--";
 
   const overallOk = d.overall === "healthy" && !stale && (certDays === null || certDays >= 14);
-  const stateLabel = stale
-    ? "数据过期"
-    : d.overall === "healthy"
-      ? "正常"
-      : d.overall === "degraded"
+  const titleSuffix = stale
+    ? "过期"
+    : d.overall !== "healthy"
+      ? d.overall === "degraded"
         ? "降级"
-        : "异常";
+        : "异常"
+      : certDays != null
+        ? `证书 ${certDays}天`
+        : "正常";
 
-  const row1 = `回家通道　NAS ${res.ms} ms · Caddy ${d.caddy_online ? "正常" : "异常"}`;
-  const row2 = `NAS 体征　CPU ${cpuStr} · 盘 ${diskTempStr} · 余 ${freeStr}`;
-  const row3 = `证书健康　*.home 余 ${certDays != null ? certDays : "--"} 天 · 内存 ${memPct != null ? memPct : "--"}%`;
+  const row1 = `通道　NAS ${res.ms}ms · Caddy ${d.caddy_online ? "正常" : "异常"}`;
+  const row2 = `温度　CPU ${cpuStr} · 盘 ${diskTempStr}`;
+  const row3 = `资源　余 ${freeStr} · 内存 ${memPct != null ? memPct : "--"}%`;
 
   let iconColor = "#30D158";
   if (d.overall === "critical" || !d.caddy_online) {
@@ -111,7 +113,7 @@ function fetchHomeStatus(url, policy) {
   }
 
   $done({
-    title: `Home · ${viaLabel} · ${stateLabel}`,
+    title: `Home · ${viaLabel} · ${titleSuffix}`,
     content: [row1, row2, row3].join("\n"),
     icon: "house.fill",
     "icon-color": iconColor,
