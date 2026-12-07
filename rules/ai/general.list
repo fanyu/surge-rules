@@ -8,6 +8,7 @@ DOMAIN-SUFFIX,openai.com
 DOMAIN-SUFFIX,oaistatic.com
 DOMAIN-SUFFIX,oaiusercontent.com
 DOMAIN-SUFFIX,chatgpt.com
+DOMAIN-SUFFIX,chatgpt.site
 DOMAIN-SUFFIX,chat.com
 DOMAIN-SUFFIX,sora.com
 DOMAIN-SUFFIX,ai.com
@@ -31,6 +32,7 @@ DOMAIN-SUFFIX,anthropic.com
 DOMAIN-SUFFIX,claude.ai
 DOMAIN-SUFFIX,claude.com
 DOMAIN-SUFFIX,claude.app
+DOMAIN-SUFFIX,claude.site
 DOMAIN-SUFFIX,clau.de
 DOMAIN-SUFFIX,claudeusercontent.com
 DOMAIN-SUFFIX,claudemcpcontent.com
@@ -55,9 +57,11 @@ DOMAIN-SUFFIX,generativelanguage.googleapis.com
 DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com
 DOMAIN-SUFFIX,cloudcode-pa.googleapis.com
 DOMAIN,daily-cloudcode-pa.googleapis.com
+DOMAIN,daily-cloudcode-pa.sandbox.googleapis.com
+DOMAIN,aicode.googleapis.com
 DOMAIN,robinfrontend-pa.googleapis.com
 DOMAIN,aisandbox-pa.googleapis.com
-DOMAIN,geller-pa.googleapis.com
+DOMAIN-SUFFIX,geller-pa.googleapis.com
 DOMAIN,aida.googleapis.com
 DOMAIN,alkalicore-pa.clients6.google.com
 DOMAIN-KEYWORD,alkalimakersuite-pa.clients6.google.com
@@ -76,6 +80,8 @@ DOMAIN,gateway.bingviz.microsoft.net
 DOMAIN,gateway.bingviz.microsoftapp.net
 DOMAIN-SUFFIX,windsurf.com
 DOMAIN-SUFFIX,codeium.com
+DOMAIN-SUFFIX,opencode.ai
+DOMAIN,cloud.zed.dev
 DOMAIN,api.jetbrains.ai
 
 # Other AI Platforms & APIs
@@ -99,6 +105,7 @@ DOMAIN-SUFFIX,midjourney.com
 DOMAIN-SUFFIX,suno.com
 DOMAIN-SUFFIX,suno.ai
 DOMAIN-SUFFIX,meta.ai
+DOMAIN-SUFFIX,metaaivm.com
 DOMAIN-SUFFIX,dify.ai
 DOMAIN-SUFFIX,manus.im
 DOMAIN-SUFFIX,g.ai
