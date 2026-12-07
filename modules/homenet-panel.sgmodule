@@ -1,11 +1,13 @@
 #!name=HomeNet Panel
-#!desc=HomeNet 双轨状态、AI 固定 IP 验真、核心中转延迟与机场余量面板（点击刷新并清理 DNS）
+#!desc=HomeNet 双卡极简面板：外网双轨/AI固定IP/中转延迟/机场余量 + 内网回家/NAS体征/HTTPS证书（点击外网卡可清 DNS）
 #!category=自建
-#!arguments=home_ssid:HomeWiFi,ai_ip:,oci2:🇯🇵OCI2-Relay,oci1:🇯🇵OCI1-Relay,gcp:🇺🇸GCP-Relay
-#!arguments-desc=home_ssid: 家庭 Wi-Fi 关键词\nai_ip: 预期 AI 固定出口 IPv4（留空仅显示 IP）\noci2/oci1/gcp: 中转策略名
+#!arguments=home_ssid:HomeWiFi,ai_ip:,oci2:🇯🇵OCI2-Relay,oci1:🇯🇵OCI1-Relay,gcp:🇺🇸GCP-Relay,nas_url:
+#!arguments-desc=home_ssid: 家庭 Wi-Fi 关键词\nai_ip: 预期 AI 固定出口 IPv4\noci2/oci1/gcp: 中转策略名\nnas_url: 内网 NAS 状态 JSON 地址（仅局域网/Tailnet 可达）
 
 [Panel]
 HomeNetPanel = script-name=HomeNetPanel, update-interval=1800
+HomeLanPanel = script-name=HomeLanPanel, update-interval=1800
 
 [Script]
 HomeNetPanel = type=generic, timeout=8, script-path=https://raw.githubusercontent.com/fanyu/surge-rules/main/modules/scripts/homenet-panel.js, argument="home_ssid={{{home_ssid}}}&ai_ip={{{ai_ip}}}&oci2={{{oci2}}}&oci1={{{oci1}}}&gcp={{{gcp}}}"
+HomeLanPanel = type=generic, timeout=6, script-path=https://raw.githubusercontent.com/fanyu/surge-rules/main/modules/scripts/home-nas-panel.js, argument="home_ssid={{{home_ssid}}}&url={{{nas_url}}}&policy=Home"
