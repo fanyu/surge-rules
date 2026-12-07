@@ -1,7 +1,11 @@
 /**
  * HomeNet Surge Panel Script (iOS & macOS)
- * 显示：当前内外网轨道 / Failover 落点 / AI 实际出口 IP 验真 / 三路中转 RTT / 机场剩余流量
- * 点击面板刷新按钮时自动执行一次 DNS 缓存清理。
+ * 极简 Apple 风格三行对齐面板：
+ *   Title: HomeNet · 在家/5G/外网 · 当前主力路由
+ *   Row 1: 固定出口　AI 真实出口 IP · 地区（支持固定 IP 验真）
+ *   Row 2: 中转延迟　Surge 原生 /v1/policies/test 实测 RTT (ms)
+ *   Row 3: 机场余量　剩余流量 · 到期日
+ * 点击面板刷新按钮时自动清理 DNS 缓存。
  */
 
 function parseArgs(str) {
@@ -30,40 +34,20 @@ function httpAPI(method, path, body) {
 
 function probeTrace(policy) {
   return new Promise((resolve) => {
-    const t0 = Date.now();
     $httpClient.get(
       { url: "https://1.1.1.1/cdn-cgi/trace", policy, timeout: 4 },
-      (err, resp, data) => {
-        const ms = Date.now() - t0;
+      (err, _resp, data) => {
         if (err || !data) {
-          resolve({ ok: false, ms, ip: null, loc: null });
+          resolve({ ok: false, ip: null, loc: null });
           return;
         }
         const mIp = data.match(/^ip=(.+)$/m);
         const mLoc = data.match(/^loc=(.+)$/m);
         resolve({
           ok: true,
-          ms,
           ip: mIp ? mIp[1].trim() : null,
           loc: mLoc ? mLoc[1].trim() : null,
         });
-      }
-    );
-  });
-}
-
-function probeRTT(policy) {
-  return new Promise((resolve) => {
-    const t0 = Date.now();
-    $httpClient.get(
-      { url: "http://cp.cloudflare.com/generate_204", policy, timeout: 4 },
-      (err, resp) => {
-        const ms = Date.now() - t0;
-        if (err || !resp || resp.status >= 400) {
-          resolve(null);
-        } else {
-          resolve(ms);
-        }
       }
     );
   });
@@ -77,14 +61,20 @@ function parseQuotaFromPolicyGroups(groups) {
     if (/剩余|到期|流量|GB|TB/i.test(name)) {
       const mRem = name.match(/剩余(?:流量)?\s*([0-9.]+\s*[GMKT]?B)/i);
       const mExp = name.match(/到期(?:时间)?\s*([0-9]{4}-[0-9]{2}-[0-9]{2})/);
-      if (mRem || mExp) {
-        const parts = [];
-        if (mRem) parts.push(`余 ${mRem[1]}`);
-        if (mExp) parts.push(`至 ${mExp[1]}`);
-        return parts.join(" · ");
-      }
+      if (mRem && mExp) return `${mRem[1]} · ${mExp[1]}`;
+      if (mRem) return mRem[1];
       return name;
     }
+  }
+  return null;
+}
+
+function pickRtt(testRes, policyName) {
+  const item = testRes && testRes[policyName];
+  if (!item || typeof item !== "object") return null;
+  if (typeof item.receive === "number" && item.receive > 0) return Math.round(item.receive);
+  if (typeof item["round-one-total"] === "number" && item["round-one-total"] > 0) {
+    return Math.round(item["round-one-total"]);
   }
   return null;
 }
@@ -102,64 +92,63 @@ function parseQuotaFromPolicyGroups(groups) {
     await httpAPI("POST", "/v1/dns/flush");
   }
 
-  // Network mode detection
+  // Network mode
   const wifiSsid = ($network && $network.wifi && $network.wifi.ssid) || "";
   const isHome = Boolean(wifiSsid && wifiSsid.indexOf(homeSsidKey) !== -1);
-  const netLabel = isHome
-    ? `🏠 Home (${wifiSsid})`
-    : wifiSsid
-      ? `☕ Away (${wifiSsid})`
-      : "📶 Away (5G)";
+  const modeLabel = isHome ? "在家" : wifiSsid ? "外网" : "5G";
 
-  // Run local API queries + parallel network probes
-  const [failoverSel, proxySel, allGroups, aiTrace, rttOci2, rttOci1, rttGcp] = await Promise.all([
+  const [failoverSel, proxySel, allGroups, aiTrace, rttRes] = await Promise.all([
     httpAPI("GET", "/v1/policy_groups/select?group_name=Failover"),
     httpAPI("GET", "/v1/policy_groups/select?group_name=Proxy"),
     httpAPI("GET", "/v1/policy_groups"),
     probeTrace("AI"),
-    probeRTT(pOci2),
-    probeRTT(pOci1),
-    probeRTT(pGcp),
+    httpAPI("POST", "/v1/policies/test", {
+      policy_names: [pOci2, pOci1, pGcp],
+      url: "http://cp.cloudflare.com/generate_204",
+    }),
   ]);
 
   const proxyTarget = (proxySel && proxySel.policy) || "Failover";
   const failoverTarget = (failoverSel && failoverSel.policy) || "Oracle";
-  const routeSummary =
-    proxyTarget === "Failover" ? `兜底: ${failoverTarget}` : `手动: ${proxyTarget}`;
+  const activeRoute = proxyTarget === "Failover" ? failoverTarget : proxyTarget;
 
-  // AI exit IP verification
-  let aiLine = "AI 出口: 探测超时";
-  let aiStatus = "err"; // ok | warn | err
+  // Title: ultra-clean, no noise
+  const titleParts = ["HomeNet", modeLabel, activeRoute];
+  if (isManual) titleParts.push("DNS已清");
+  const title = titleParts.join(" · ");
+
+  // Row 1: Fixed AI exit IP (4-CJK aligned label)
+  let row1 = "固定出口　探测超时";
+  let aiStatus = "err";
   if (aiTrace.ok && aiTrace.ip) {
-    const loc = aiTrace.loc ? `${aiTrace.loc} · ` : "";
-    if (expectedAiIp) {
-      if (aiTrace.ip === expectedAiIp) {
-        aiLine = `AI 出口: ${aiTrace.ip} (${loc}✅ 固定IP)`;
-        aiStatus = "ok";
-      } else {
-        aiLine = `AI 出口: ${aiTrace.ip} (${loc}⚠️ IP已变动)`;
-        aiStatus = "warn";
-      }
+    const loc = aiTrace.loc ? ` · ${aiTrace.loc}` : "";
+    if (expectedAiIp && aiTrace.ip !== expectedAiIp) {
+      row1 = `出口变动　${aiTrace.ip}${loc}`;
+      aiStatus = "warn";
     } else {
-      aiLine = `AI 出口: ${aiTrace.ip} (${loc}${aiTrace.ms}ms)`;
+      row1 = `固定出口　${aiTrace.ip}${loc}`;
       aiStatus = "ok";
     }
   }
 
-  const fmtRtt = (v) => (v !== null ? `${v}ms` : "超时");
-  const rttLine = `中转: OCI2 ${fmtRtt(rttOci2)} · OCI1 ${fmtRtt(rttOci1)} · GCP ${fmtRtt(rttGcp)}`;
+  // Row 2: Native Surge RTT in ms
+  const r2 = pickRtt(rttRes, pOci2);
+  const r1 = pickRtt(rttRes, pOci1);
+  const rg = pickRtt(rttRes, pGcp);
+  const fmt = (v) => (v !== null ? `${v}` : "--");
+  const row2 = `中转延迟　O2 ${fmt(r2)} · O1 ${fmt(r1)} · US ${fmt(rg)}`;
 
+  // Row 3: Airport quota
   const quota = parseQuotaFromPolicyGroups(allGroups);
   const now = new Date();
   const hh = String(now.getHours()).padStart(2, "0");
   const mm = String(now.getMinutes()).padStart(2, "0");
-  const tailNote = isManual ? `DNS已清 ${hh}:${mm}` : `${hh}:${mm}`;
-  const quotaLine = quota ? `机场: ${quota} · ${tailNote}` : `更新: ${tailNote}`;
+  const row3 = quota ? `机场余量　${quota}` : `更新时间　${hh}:${mm}`;
 
   const degraded =
     aiStatus === "warn" ||
     (proxyTarget === "Failover" && failoverTarget !== "Oracle") ||
-    rttOci2 === null;
+    r2 === null;
 
   let icon = "checkmark.shield.fill";
   let iconColor = "#34C759";
@@ -172,8 +161,8 @@ function parseQuotaFromPolicyGroups(groups) {
   }
 
   $done({
-    title: "HomeNet 状态",
-    content: [`轨道: ${netLabel} · ${routeSummary}`, aiLine, rttLine, quotaLine].join("\n"),
+    title,
+    content: [row1, row2, row3].join("\n"),
     icon,
     "icon-color": iconColor,
   });
