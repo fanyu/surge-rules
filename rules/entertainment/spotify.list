@@ -25,6 +25,4 @@ DOMAIN-SUFFIX,spotifyjobs.com
 DOMAIN-SUFFIX,spotifynewsroom.jp
 DOMAIN-SUFFIX,tospotify.com
 DOMAIN-KEYWORD,spotify
-USER-AGENT,Spotify*
-USER-AGENT,*Spotify*
 PROCESS-NAME,com.spotify.music

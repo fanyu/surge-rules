@@ -2,7 +2,7 @@
 # OWNER: fanyu
 # MANAGED: merged for self-hosted Surge assets
 # SOURCES: youtube.list, netflix.list, disney.list, spotify.list, tiktok.list, global_media.list
-# TOTAL: 3413
+# TOTAL: 3123
 
 DOMAIN,e13252.dscg.akamaiedge.net
 DOMAIN,h-netflix.online-metrix.net
@@ -1160,7 +1160,6 @@ IP-CIDR6,2607:fb10::/32,no-resolve
 IP-CIDR6,2620:10c:7000::/44,no-resolve
 IP-CIDR6,2a00:86c0::/32,no-resolve
 IP-CIDR6,2a03:5640::/32,no-resolve
-USER-AGENT,Argo*
 PROCESS-NAME,com.netflix.mediaclient
 DOMAIN-SUFFIX,20thcenturystudios.com.au
 DOMAIN-SUFFIX,20thcenturystudios.com.br
@@ -1334,7 +1333,6 @@ DOMAIN-SUFFIX,thewaltdisneycompany.com
 DOMAIN-SUFFIX,thisispolaris.com
 DOMAIN-SUFFIX,watchdisneyfe.com
 DOMAIN-SUFFIX,watchespn.com
-USER-AGENT,Disney+*
 PROCESS-NAME,com.disney.datg.videoplatforms.android.abc
 PROCESS-NAME,com.disney.disneyplus
 DOMAIN-SUFFIX,pscdn.co
@@ -1373,7 +1371,6 @@ DOMAIN-SUFFIX,trae.ai
 DOMAIN-SUFFIX,ttwebview.com
 DOMAIN-KEYWORD,musical.ly
 DOMAIN-KEYWORD,tiktok
-USER-AGENT,TikTok*
 PROCESS-NAME,com.zhiliaoapp.musically
 DOMAIN,aistudio.google.com
 DOMAIN,akmcdnoversea-tw.inter.ptqy.gitv.tv
@@ -3127,61 +3124,6 @@ IP-CIDR,96.23.20.78/32,no-resolve
 IP-CIDR,96.4.63.99/32,no-resolve
 IP-CIDR,99.81.97.56/32,no-resolve
 IP-CIDR6,2620:100:3000::/40,no-resolve
-USER-AGENT,AbemaTV*
-USER-AGENT,All4*
-USER-AGENT,Anime*
-USER-AGENT,BBCiPlayer*
-USER-AGENT,DAZN*
-USER-AGENT,DPlus*
-USER-AGENT,Deezer*
-USER-AGENT,Disney*
-USER-AGENT,FOX%20NOW*
-USER-AGENT,FOXNOW*
-USER-AGENT,FOXPlus*
-USER-AGENT,HBO%20GO%20PROD%20HKG*
-USER-AGENT,HBO%20GO%20PROD*
-USER-AGENT,HBO%20NOW*
-USER-AGENT,HBO*
-USER-AGENT,HBOGOPRODHKG*
-USER-AGENT,HBOMAX*
-USER-AGENT,HBONOW*
-USER-AGENT,HWTVMobile*
-USER-AGENT,Himalaya*
-USER-AGENT,Hulu*
-USER-AGENT,ITV_Player*
-USER-AGENT,InstantVideo.US*
-USER-AGENT,JOOX*
-USER-AGENT,KKTV*
-USER-AGENT,LINE%20TV*
-USER-AGENT,LINE*
-USER-AGENT,LINETV*
-USER-AGENT,Max*
-USER-AGENT,My5*
-USER-AGENT,Naver%20TV*
-USER-AGENT,NaverTV*
-USER-AGENT,Niconico*
-USER-AGENT,Overcast*
-USER-AGENT,PBS*
-USER-AGENT,PPlus*
-USER-AGENT,Pandora*
-USER-AGENT,PeacockMobile*
-USER-AGENT,Prime%20Video*
-USER-AGENT,PrimeVideo*
-USER-AGENT,SoundCloud*
-USER-AGENT,TIDAL*
-USER-AGENT,TIDAL*dia
-USER-AGENT,TVer-Release*
-USER-AGENT,TaiwanGood*
-USER-AGENT,Viu*
-USER-AGENT,ViuTV*
-USER-AGENT,WeMusic*
-USER-AGENT,WeTV*
-USER-AGENT,app/bstar*
-USER-AGENT,com.kktv*
-USER-AGENT,com.kktv.ios.kktv*
-USER-AGENT,discovery+*
-USER-AGENT,encoreTVB*
-USER-AGENT,mytv*
 PROCESS-NAME,com.viu.pad
 PROCESS-NAME,com.viu.phone
 PROCESS-NAME,com.vuclip.viu

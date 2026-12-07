@@ -6,7 +6,7 @@
 # DOMAIN-SUFFIX: 1
 # PROCESS-NAME: 1
 # USER-AGENT: 2
-# TOTAL: 10
+# TOTAL: 8
 DOMAIN,hls-amt.itunes.apple.com
 DOMAIN,hls.itunes.apple.com
 DOMAIN,np-edge.itunes.apple.com
@@ -14,6 +14,4 @@ DOMAIN,play-edge.itunes.apple.com
 DOMAIN,tv.applemusic.com
 DOMAIN,uts-api.itunes.apple.com
 DOMAIN-SUFFIX,tv.apple.com
-USER-AGENT,AppleTV*
-USER-AGENT,com.apple.tv*
 PROCESS-NAME,TV
