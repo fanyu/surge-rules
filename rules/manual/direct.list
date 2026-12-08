@@ -1,7 +1,7 @@
 # NAME: direct
 # OWNER: fanyu
 # MANAGED: self-hosted manual direct overrides
-# TOTAL: 12
+# TOTAL: 14
 
 DOMAIN,pan666.net
 DOMAIN-SUFFIX,aptv.app
@@ -14,3 +14,7 @@ DOMAIN-SUFFIX,syncbits.com
 DOMAIN,macfu1.123ths.com
 DOMAIN-SUFFIX,object-storage.apple.com
 DOMAIN,developerservices2.apple.com
+
+# 微信小游戏后台静态资源 CDN 与腾讯前端 SDK：被 Sukka reject.conf 误杀导致 mp.weixin.qq.com 子应用白屏及 REJECT-DROP 拖慢加载（2026-12-08）
+DOMAIN,mmgame.qpic.cn
+DOMAIN,aegis.qq.com
