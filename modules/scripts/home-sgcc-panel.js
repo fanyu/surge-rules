@@ -1,10 +1,11 @@
 /**
  * State Grid Electricity Panel Script for Surge (iOS)
- * 极简 Apple 风格三行对齐面板，复用 HomeNet 内网状态 JSON（零 MITM / 零 BoxJs）：
+ * 极简 Apple 风格四行对齐面板，复用 HomeNet 内网状态 JSON（零 MITM / 零 BoxJs）：
  *   Title: 网上国网 · MM-DD
- *   Row 1: 余额　¥186.4 · 约36天
+ *   Row 1: 余额　¥186.4 · 约37天
  *   Row 2: 昨日　10.34度 · 峰7.3/谷3.1
- *   Row 3: 上月　352度 · ¥168.5
+ *   Row 3: 七日　74.2度 · 均10.6度
+ *   Row 4: 上月　352度 · ¥168.5
  */
 
 function parseArgs(str) {
@@ -69,6 +70,7 @@ function fmtNum(v, decimals) {
       content: [
         `余额　NAS 不可达 · ${res.ms}ms`,
         "昨日　--",
+        "七日　--",
         "上月　--",
       ].join("\n"),
       icon: "bolt.fill",
@@ -110,9 +112,16 @@ function fmtNum(v, decimals) {
     peakStr !== null && valleyStr !== null ? ` · 峰${peakStr}/谷${valleyStr}` : "";
   const row2 = `昨日　${fmtNum(e.last_usage, 2)}度${touPart}`;
 
+  const days = typeof e.daily_count === "number" && e.daily_count > 0 ? e.daily_count : 7;
+  const total7d = typeof e.recent_7d_usage === "number" ? e.recent_7d_usage : null;
+  const row3 =
+    total7d !== null
+      ? `七日　${fmtNum(total7d, 1)}度 · 均${fmtNum(total7d / days, 1)}度`
+      : "七日　--";
+
   const monthKwh = typeof e.month_usage === "number" ? `${fmtNum(e.month_usage, 0)}度` : "--";
   const monthCost = typeof e.month_charge === "number" ? `¥${fmtNum(e.month_charge, 1)}` : "--";
-  const row3 = `上月　${monthKwh} · ${monthCost}`;
+  const row4 = `上月　${monthKwh} · ${monthCost}`;
 
   let iconColor = "#30D158";
   if (bal < 20) {
@@ -123,7 +132,7 @@ function fmtNum(v, decimals) {
 
   $done({
     title: `网上国网 · ${dateShort}`,
-    content: [row1, row2, row3].join("\n"),
+    content: [row1, row2, row3, row4].join("\n"),
     icon: "bolt.fill",
     "icon-color": iconColor,
   });
