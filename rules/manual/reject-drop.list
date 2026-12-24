@@ -1,7 +1,7 @@
 # NAME: reject-drop
 # OWNER: fanyu
 # MANAGED: self-hosted manual REJECT-DROP overrides
-# TOTAL: 24
+# TOTAL: 32
 #
 # 用途：静默丢包（不是立即返回失败），专治「被拒绝后立刻高频重试」的客户端。
 # adblock.list 走的是 AdBlock -> reject-tinygif，对没开 MITM 的 HTTPS
@@ -53,3 +53,13 @@ DOMAIN,ca.mioffice.cn
 DOMAIN,in.appcenter.ms
 DOMAIN,autolinkmaker.itunes.apple.com
 DOMAIN,sealine.youku.com
+
+# 字节/火山监控、同花顺/淘宝/美团/菜鸟及 iCloud 遥测：命中 AdBlock(reject-tinygif) 后频繁重试触发自动升级 REJECT-DROP（2026-12-24 Mac & iOS 日志）
+DOMAIN,gator.volces.com
+DOMAIN,apmplus.volces.com
+DOMAIN,mcs.zijieapi.com
+DOMAIN,stat.10jqka.com.cn
+DOMAIN,amdc.m.taobao.com
+DOMAIN,m3.d.meituan.net
+DOMAIN,cainiao-app-logs.cn-zhangjiakou.log.aliyuncs.com
+DOMAIN,metrics.icloud.com

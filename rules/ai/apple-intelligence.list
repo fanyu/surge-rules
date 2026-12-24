@@ -2,11 +2,11 @@
 # OWNER: fanyu
 # MANAGED: self-hosted Apple Intelligence & Siri AI rules
 # SOURCES: manual
-# TOTAL: 27
+# TOTAL: 26
 
 # > Siri Core & CNAME (override apple_cdn.conf)
 DOMAIN-SUFFIX,guzzoni.apple.com
-DOMAIN,guzzoni-apple-com.v.aaplimg.com
+DOMAIN-WILDCARD,guzzoni-apple-com*.v.aaplimg.com
 DOMAIN-SUFFIX,smoot.apple.com
 DOMAIN-WILDCARD,*siri*.apple.com
 
@@ -36,7 +36,6 @@ DOMAIN-SUFFIX,xp.apple.com
 DOMAIN,gateway.icloud.com
 DOMAIN,setup.icloud.com
 DOMAIN,probe.icloud.com
-DOMAIN,metrics.icloud.com
 DOMAIN-WILDCARD,p*-acsegateway.icloud.com
 
 # > Fallback (uncomment only if ChatGPT extension still reports region unavailable while keeping CH/A)
