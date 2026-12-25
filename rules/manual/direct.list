@@ -1,7 +1,7 @@
 # NAME: direct
 # OWNER: fanyu
 # MANAGED: self-hosted manual direct overrides
-# TOTAL: 14
+# TOTAL: 23
 
 DOMAIN,pan666.net
 DOMAIN-SUFFIX,aptv.app
@@ -18,3 +18,15 @@ DOMAIN,developerservices2.apple.com
 # 微信小游戏后台静态资源 CDN 与腾讯前端 SDK：被 Sukka reject.conf 误杀导致 mp.weixin.qq.com 子应用白屏及 REJECT-DROP 拖慢加载（2026-12-08）
 DOMAIN,mmgame.qpic.cn
 DOMAIN,aegis.qq.com
+
+# 阿里系 / 微信 HTTPDNS 调度入口：被 Sukka reject.conf 拦截后，淘宝会回退至海外/美国归属备份 IP (139.95.0.151 等) 走 Proxy，
+# 导致 AMDC 误判为日本出口并下发海外 CDN 裸 IP（gw.alicdn.com 等绕道东京代理极慢）；微信同理回退至东京节点（2026-12-25）
+DOMAIN,amdc.m.taobao.com
+DOMAIN,amdc.alipay.com
+DOMAIN,amdc.m.youku.com
+IP-CIDR,139.95.0.151/32,no-resolve
+IP-CIDR,139.95.4.98/32,no-resolve
+DOMAIN,dns.weixin.qq.com
+DOMAIN,dns.weixin.qq.com.cn
+DOMAIN,udns.weixin.qq.com
+DOMAIN,aedns.weixin.qq.com
