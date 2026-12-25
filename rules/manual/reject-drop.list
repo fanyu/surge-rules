@@ -1,7 +1,7 @@
 # NAME: reject-drop
 # OWNER: fanyu
 # MANAGED: self-hosted manual REJECT-DROP overrides
-# TOTAL: 31
+# TOTAL: 38
 #
 # 用途：静默丢包（不是立即返回失败），专治「被拒绝后立刻高频重试」的客户端。
 # adblock.list 走的是 AdBlock -> reject-tinygif，对没开 MITM 的 HTTPS
@@ -62,3 +62,12 @@ DOMAIN,stat.10jqka.com.cn
 DOMAIN,m3.d.meituan.net
 DOMAIN,cainiao-app-logs.cn-zhangjiakou.log.aliyuncs.com
 DOMAIN,metrics.icloud.com
+
+# 淘宝/小红书/字节/阿里安全埋点：命中 Sukka reject.conf (reject-tinygif) 后高频重试刷屏并触发自动升级 REJECT-DROP（2026-12-25 双端日志）
+DOMAIN,adashx.m.taobao.com
+DOMAIN,h-adashx.ut.taobao.com
+DOMAIN,sf3-fe-tos.pglstatp-toutiao.com
+DOMAIN,apm-fe.xiaohongshu.com
+DOMAIN,abtest-ch.snssdk.com
+DOMAIN,mcs.snssdk.com
+DOMAIN,mum.alibabachengdun.com
